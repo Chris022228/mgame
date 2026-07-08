@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="pix/reveal/rdrLogo.jpg">
+    <title>Memory Match</title>
+    <!-- Links the layout design sheet -->
+    <style>
+	:root {
+    --bg-color: #05050d;
+    --card-back: #0f0c1b;
+    --neon-pink: #ff007f;
+    --neon-cyan: #00f0ff;
+    --neon-purple: #9d4edd;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    perspective: 1000px;
+}
+
+/* 1. Immersive Deep Perspective Neon Grid Environment */
+.perspective-env {
+    position: absolute;
+    width: 300%;
+    height: 300%;
+    top: -100%;
+    left: -100%;
+    background: 
+        linear-gradient(rgba(5, 5, 13, 0.4), rgba(5, 5, 13, 0.85)),
+        linear-gradient(90deg, rgba(255, 0, 127, 0.15) 1px, transparent 1px),
+        linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px);
+    background-size: 60px 60px;
+    transform: rotateX(65deg) translateZ(-150px);
+    animation: gridMove 25s linear infinite;
+    z-index: 1;
+}
+
+@keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 1200px; }
+}
+
+/* 2. Ambient Cyber Horizon Glow */
+.neon-ambient-glow {
+    position: absolute;
+    width: 100vw;
+    height: 40vh;
+    bottom: 0;
+    left: 0;
+    background: radial-gradient(circle at center bottom, rgba(157, 78, 221, 0.25), transparent 70%);
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* 3. Floating Holographic Particles */
+.neon-particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.particle {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    opacity: 0.3;
+    animation: floatUp infinite linear;
+}
+
+.particle:nth-child(1) { width: 4px; height: 4px; left: 15%; top: 80%; background: var(--neon-pink); box-shadow: 0 0 8px var(--neon-pink); animation-duration: 12s; }
+.particle:nth-child(2) { width: 6px; height: 6px; left: 45%; top: 90%; background: var(--neon-cyan); box-shadow: 0 0 12px var(--neon-cyan); animation-duration: 18s; animation-delay: 2s; }
+.particle:nth-child(3) { width: 3px; height: 3px; left: 75%; top: 75%; background: var(--neon-purple); box-shadow: 0 0 6px var(--neon-purple); animation-duration: 15s; animation-delay: 5s; }
+.particle:nth-child(4) { width: 5px; height: 5px; left: 85%; top: 85%; background: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink); animation-duration: 14s; animation-delay: 1s; }
+.particle:nth-child(5) { width: 4px; height: 4px; left: 25%; top: 95%; background: var(--neon-cyan); box-shadow: 0 0 8px var(--neon-cyan); animation-duration: 20s; animation-delay: 4s; }
+
+@keyframes floatUp {
+    0% { transform: translateY(100px) scale(0); opacity: 0; }
+    20% { opacity: 0.6; }
+    80% { opacity: 0.4; }
+    100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+}
+
+/* Game Interface Layout */
+.game-container {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateZ(30px);
+}
+
+/* Premium Neon Frame Border holding the hidden masterpiece and cards */
+.board-wrapper {
+    position: relative;
+    width: 480px;
+    height: 480px;
+    border: 3px solid var(--neon-pink);
+    border-radius: 4px;
+    box-shadow: 0 0 25px rgba(255, 0, 127, 0.45), inset 0 0 15px rgba(255, 0, 127, 0.2);
+    background-color: #000;
+    overflow: hidden;
+}
+
+.reveal-picture {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url('pix/reveal/rdrLogo.jpg');
+    background-size: cover;
+    background-position: center;
+    z-index: 2;
+}
+
+.game-board {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 0px;
+    padding: 0px;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Individual Card Styling & Neon Framing */
+.card {
+    position: relative;
+    cursor: pointer;
+    perspective: 600px;
+    pointer-events: auto;
+    transition: opacity 0.6s ease;
+}
+
+.card-inner {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card.flipped .card-inner {
+    transform: rotateY(180deg);
+}
+
+.card.matched {
+    pointer-events: none;
+    opacity: 0;
+}
+
+.card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Card Back Design featuring Neon Grid Outlines */
+.card-back {
+    background-color: var(--card-back);
+    outline: 1px solid rgba(0, 240, 255, 0.25);
+    transition: background 0.3s, outline 0.3s;
+}
+
+.card:hover .card-back {
+    background-color: #161129;
+    outline: 1px solid var(--neon-cyan);
+    box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+.card-back svg {
+    width: 45%;
+    height: 45%;
+    fill: var(--neon-cyan);
+    filter: drop-shadow(0 0 5px rgba(0, 240, 255, 0.6));
+    transition: transform 0.3s;
+}
+
+.card:hover .card-back svg {
+    transform: scale(1.1);
+}
+
+/* Front Face */
+.card-front {
+    background-color: #06060c;
+    transform: rotateY(180deg);
+    outline: 1px solid rgba(255, 0, 127, 0.4);
+    overflow: hidden;
+}
+
+.card-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Win Overlay Screen */
+.win-message {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(5, 5, 13, 0.92);
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+    border: 3px solid var(--neon-cyan);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+}
+
+.win-message.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.win-message h2 {
+    color: var(--neon-cyan);
+    font-size: 2.2rem;
+    font-family: 'Arial Black', sans-serif;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(0, 240, 255, 0.7);
+}
+
+.btn {
+    background: linear-gradient(135deg, var(--neon-pink), var(--neon-purple));
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+    transition: all 0.2s;
+}
+
+.btn:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 25px rgba(255, 0, 127, 0.7);
+    transform: scale(1.05);
+}
+
+/* Header Animations */
+@keyframes titleGlowEntrance {
+    0% { transform: translateY(-20px); opacity: 0; }
+    100% { transform: translateY(0); opacity: 1; }
+}
+
+.neon-gaming-title {
+    animation: neonPulse 3s ease-in-out infinite alternate;
+}
+
+@keyframes neonPulse {
+    0% { filter: drop-shadow(0 0 8px rgba(255, 0, 127, 0.5)); }
+    100% { filter: drop-shadow(0 0 16px rgba(255, 0, 127, 0.85)); }
+}
+
+/* Neon Audio Toggle Button styling */
+.audio-control-container {
+    margin-top: 15px;
+    z-index: 10;
+}
+
+.mute-btn {
+    background: transparent;
+    color: var(--neon-cyan);
+    border: 1px solid var(--neon-cyan);
+    padding: 8px 16px;
+    font-size: 0.8rem;
+    font-family: monospace;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    transition: all 0.2s ease;
+}
+
+.mute-btn:hover {
+    background: rgba(0, 240, 255, 0.1);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    text-shadow: 0 0 5px var(--neon-cyan);
+}
+
+	
+	</style>
+</head>
+<body>
+
+    <!-- Hyper-Engaging Neon Environment Layers -->
+    <div class="perspective-env"></div>
+    <div class="neon-ambient-glow"></div>
+    <div class="neon-particles">
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+        <div class="particle"></div>
+    </div>
+
+    <!-- Main Game UI Arena Container -->
+    <div class="game-container">
+        <!-- Engaging Gaming Header Layout -->
+        <div class="game-header-wrapper" style="display: flex; flex-direction: column; align-items: center; margin-bottom: 25px; animation: titleGlowEntrance 1s ease-out;">
+            <div style="display: flex; align-items: center; gap: 16px;">
+                <!-- Custom Game Logo Image -->
+<!--                 <div style="position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: rgba(255, 0, 127, 0.1); border: 2px solid #ff007f; border-radius: 8px; box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);">
+                    <img src="your-custom-logo.png" alt="Game Logo" style="width: 80%; height: 80%; object-fit: contain;">
+
+                    <div style="position: absolute; top: -3px; left: -3px; width: 6px; height: 6px; border-top: 2px solid #ff007f; border-left: 2px solid #ff007f;"></div>
+                    <div style="position: absolute; bottom: -3px; right: -3px; width: 6px; height: 6px; border-bottom: 2px solid #ff007f; border-right: 2px solid #ff007f;"></div>
+                </div> -->
+                
+                <!-- Animated Sci-Fi Gaming Title -->
+                <h1 class="neon-gaming-title" style="color: #ffffff; font-family: 'Arial Black', Gadget, sans-serif; font-size: 2.4rem; font-weight: 900; text-transform: uppercase; letter-spacing: 4px; margin: 0; background: linear-gradient(180deg, #ffffff 40%, #ff80bf 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 12px rgba(255, 0, 127, 0.65)); position: relative;">
+                    Memory Match
+                </h1>
+            </div>
+            
+            <!-- Cyber Status Bar Decorator -->
+            <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+                <div style="width: 30px; height: 2px; background: linear-gradient(90deg, transparent, #ff007f);"></div>
+                <span style="font-size: 0.75rem; color: #ff007f; font-family: monospace; letter-spacing: 3px; text-transform: uppercase; opacity: 0.85; text-shadow: 0 0 5px rgba(255, 0, 127, 0.5);">CLICK TO PLAY</span>
+                <div style="width: 30px; height: 2px; background: linear-gradient(90deg, #ff007f, transparent);"></div>
+            </div>
+        </div>
+
+        <div class="board-wrapper">
+            <div class="reveal-picture"></div>
+            <div class="game-board" id="board"></div>
+            <div class="win-message" id="winMessage">
+                <h2>Masterpiece Revealed!</h2>
+                <button class="btn" onclick="resetGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+
+      <div class="audio-control-container">
+            <button class="mute-btn" id="muteBtn" onclick="toggleMusic()">Music: OFF</button>
+        </div>
+
+
+
+    <!-- Links the logic file -->
+    <script>
+// Web Audio API Configuration for Sound Effects & Music
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx;
+let musicInterval; 
+let isMusicPlaying = false;
+let isMuted = false;
+let currentStep = 0;
+
+// Cyberpunk synthwave note frequency patterns (Bassline and Chords)
+const bassProgression = [110.00, 110.00, 130.81, 146.83, 110.00, 110.00, 164.81, 146.83]; // A, A, C, D, A, A, E, D
+const padProgression = [220.00, 220.00, 261.63, 293.66, 220.00, 220.00, 329.63, 293.66];
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new AudioCtx();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+    }
+}
+
+// Background Music Sequencer Engine
+function startBackgroundMusic() {
+    if (isMusicPlaying) return;
+    initAudio();
+    isMusicPlaying = true;
+    document.getElementById('muteBtn').innerText = "Music: ON";
+
+    // Loop steps every 250ms (120 BPM synthwave rhythm)
+    musicInterval = setInterval(() => {
+        if (isMuted || !audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        
+        // 1. Synthesize Bass Line Step
+        const bassOsc = audioCtx.createOscillator();
+        const bassGain = audioCtx.createGain();
+        bassOsc.connect(bassGain);
+        bassGain.connect(audioCtx.destination);
+        
+        bassOsc.type = 'sawtooth';
+        // Alternate progression notes across steps
+        const currentNote = bassProgression[Math.floor(currentStep / 2) % bassProgression.length];
+        bassOsc.frequency.setValueAtTime(currentNote, now);
+        
+        bassGain.gain.setValueAtTime(0.04, now); // Kept soft so it stays in the background
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        
+        bassOsc.start(now);
+        bassOsc.stop(now + 0.24);
+
+        // 2. Synthesize Atmospheric Chord Pad every 4 beats
+        if (currentStep % 4 === 0) {
+            const padOsc = audioCtx.createOscillator();
+            const padGain = audioCtx.createGain();
+            padOsc.connect(padGain);
+            padGain.connect(audioCtx.destination);
+            
+            padOsc.type = 'triangle';
+            const padNote = padProgression[Math.floor(currentStep / 4) % padProgression.length];
+            padOsc.frequency.setValueAtTime(padNote, now);
+            
+            padGain.gain.setValueAtTime(0.03, now);
+            padGain.gain.linearRampToValueAtTime(0.001, now + 0.9);
+            
+            padOsc.start(now);
+            padOsc.stop(now + 0.95);
+        }
+
+        currentStep++;
+    }, 250);
+}
+
+function toggleMusic() {
+    initAudio();
+    const btn = document.getElementById('muteBtn');
+    if (!isMusicPlaying) {
+        startBackgroundMusic();
+        isMuted = false;
+        btn.innerText = "Music: ON";
+    } else {
+        isMuted = !isMuted;
+        btn.innerText = isMuted ? "Music: MUTED" : "Music: ON";
+    }
+}
+
+function playSound(type) {
+    initAudio();
+    if (!audioCtx || isMuted) return;
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    const now = audioCtx.currentTime;
+
+    if (type === 'flip') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(320, now + 0.1);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.1);
+    } else if (type === 'match') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now); 
+        osc.frequency.setValueAtTime(659.25, now + 0.08); 
+        osc.frequency.setValueAtTime(783.99, now + 0.16); 
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.4);
+        osc.start(now);
+        osc.stop(now + 0.4);
+    } else if (type === 'miss') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(140, now);
+        osc.frequency.linearRampToValueAtTime(90, now + 0.2);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+        osc.start(now);
+        osc.stop(now + 0.2);
+    } else if (type === 'win') {
+        const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
+        notes.forEach((freq, index) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + (index * 0.07));
+            g.gain.setValueAtTime(0.12, now + (index * 0.07));
+            g.gain.linearRampToValueAtTime(0.01, now + (index * 0.07) + 0.25);
+            o.start(now + (index * 0.07));
+            o.stop(now + (index * 0.07) + 0.25);
+        });
+    }
+}
+
+// Game Configuration and State Management
+const images = [
+    'pix/baseBall.jpg', 
+    'pix/basketBall.jpg', 
+    'pix/billiardBall.jpg', 
+    'pix/bowlingBall.jpg', 
+    'pix/golfBall.jpg', 
+    'pix/soccerBall.jpg', 
+    'pix/tennisBall.jpg', 
+    'pix/volleyBall.jpg'
+];
+
+let cardsData = [...images, ...images]; 
+let flippedCards = [];
+let matchedCount = 0;
+let isLockBoard = false;
+
+const board = document.getElementById('board');
+const winMessage = document.getElementById('winMessage');
+
+function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+function createBoard() {
+    board.innerHTML = '';
+    shuffle(cardsData);
+    
+    cardsData.forEach((imgUrl, index) => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+        card.dataset.id = index;
+        card.dataset.image = imgUrl;
+
+        card.innerHTML = `
+            <div class="card-inner">
+                <div class="card-face card-back">
+                    <img src="pix/reveal/rdrLogo.jpg" alt="Logo" style="width: 60%; height: 60%; object-fit: contain;">
+                </div>
+                <div class="card-face card-front">
+                    <img src="${imgUrl}" alt="Card Front" draggable="false">
+                </div>
+            </div>
+        `;
+
+        card.addEventListener('click', flipCard);
+        board.appendChild(card);
+    });
+}
+
+function flipCard() {
+    if (isLockBoard) return;
+    if (this.classList.contains('flipped') || this.classList.contains('matched')) return;
+
+    // Proactively start background track on first player click event
+    if (!isMusicPlaying && !isMuted) {
+        startBackgroundMusic();
+    }
+
+    playSound('flip');
+    this.classList.add('flipped');
+    flippedCards.push(this);
+
+    if (flippedCards.length === 2) {
+        checkMatch();
+    }
+}
+
+function checkMatch() {
+    isLockBoard = true;
+    const [card1, card2] = flippedCards;
+
+    if (card1.dataset.image === card2.dataset.image) {
+        setTimeout(() => {
+            playSound('match');
+            card1.classList.add('matched');
+            card2.classList.add('matched');
+            
+            matchedCount += 2;
+            resetTurn();
+
+            if (matchedCount === cardsData.length) {
+                setTimeout(() => {
+                    playSound('win');
+                    winMessage.classList.add('show');
+                }, 500);
+            }
+        }, 400);
+    } else {
+        setTimeout(() => {
+            playSound('miss');
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            resetTurn();
+        }, 1000);
+    }
+}
+
+function resetTurn() {
+    flippedCards = [];
+    isLockBoard = false;
+}
+
+function resetGame() {
+    winMessage.classList.remove('show');
+    matchedCount = 0;
+    flippedCards = [];
+    isLockBoard = false;
+    createBoard();
+}
+
+createBoard();
+
+
+</script>
+</body>
+</html>
